@@ -23,6 +23,11 @@ enum SnapshotRenderer {
             }
             let dark = SettingsTabState(); dark.tab = .general
             render(SettingsView(services: services, tabState: dark), size: NSSize(width: 860, height: 680), appearance: .darkAqua, to: out.appendingPathComponent("settings-General-dark.png"))
+            if let item = services.calendar.agendaItems.first(where: { $0.primaryLink != nil }) {
+                let m = MeetingAlertModel(); m.items = [item]
+                render(MeetingAlertStack(model: m, timeFormat: { .system }, onJoin: { _ in }, onNotes: { _ in }, onDismiss: { _ in }),
+                       size: NSSize(width: 440, height: 240), appearance: .aqua, to: out.appendingPathComponent("meeting-popup.png"))
+            }
             for step in 0..<6 {
                 render(OnboardingView(services: services, initialStep: step, onFinish: {}), size: NSSize(width: 680, height: 640), appearance: .aqua, to: out.appendingPathComponent("onboarding-\(step).png"))
             }

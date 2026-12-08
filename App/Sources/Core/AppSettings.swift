@@ -42,6 +42,8 @@ final class AppSettings: ObservableObject {
     @Published var reminderOffsets: Set<ReminderOffset> { didSet { d.set(reminderOffsets.map(\.rawValue), forKey: "reminderOffsets") } }
     @Published var reminderPreview: ReminderPreview { didSet { d.set(reminderPreview.rawValue, forKey: "reminderPreview") } }
     @Published var immediateReminderForLateImports: Bool { didSet { d.set(immediateReminderForLateImports, forKey: "immediateReminder") } }
+    /// Pop-up in the middle of the screen one minute before a meeting starts.
+    @Published var meetingPopupEnabled: Bool { didSet { d.set(meetingPopupEnabled, forKey: "meetingPopupEnabled") } }
 
     @Published var autoJoinGlobal: Bool { didSet { d.set(autoJoinGlobal, forKey: "autoJoinGlobal") } }
     @Published var openPreferences: [MeetingProvider: OpenPreference] { didSet { save(openPreferences, "openPreferences") } }
@@ -104,6 +106,7 @@ final class AppSettings: ObservableObject {
         reminderOffsets = Set(offs)
         reminderPreview = ReminderPreview(rawValue: d.string(forKey: "reminderPreview") ?? "") ?? .meetingTitle
         immediateReminderForLateImports = d.bool(forKey: "immediateReminder")
+        meetingPopupEnabled = d.object(forKey: "meetingPopupEnabled") as? Bool ?? true
         autoJoinGlobal = d.bool(forKey: "autoJoinGlobal")
         openPreferences = get("openPreferences", [:])
         autoFocusEnabled = d.bool(forKey: "autoFocusEnabled")

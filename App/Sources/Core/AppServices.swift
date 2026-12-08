@@ -33,6 +33,7 @@ final class AppServices: ObservableObject {
     let sounds: SoundScheduler
     lazy var windows = WindowRouter(services: self)
     lazy var presentation = PresentationManager(services: self)
+    lazy var meetingAlerts = MeetingAlertController(services: self)
 
     @Published var now = Date()
     @Published var quarter = QuarterCore.info(for: Date())
@@ -118,6 +119,7 @@ final class AppServices: ObservableObject {
         calendar.start()
         summaries.start()
         sounds.start()
+        meetingAlerts.start()
         updates.start(canRelaunch: { [weak self] in self?.canRelaunchForUpdate ?? true })
         registerShortcuts()
         scheduleClock()

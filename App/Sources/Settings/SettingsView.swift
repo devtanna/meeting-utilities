@@ -55,7 +55,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .general: "Presentation, startup and keyboard shortcuts."
         case .calendars: "Choose the calendars your agenda reads from."
         case .agenda: "Decide which events appear in your agenda."
-        case .reminders: "Get a native notification before meetings start."
+        case .reminders: "Get a notification or a pop-up before meetings start."
         case .sounds: "A sound before meetings and an optional interval chime."
         case .automation: "Open meeting links automatically and choose how they open."
         case .focus: "Turn on Do Not Disturb while you're in a meeting."
@@ -75,7 +75,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .general: "menu bar notch presentation login startup dock icon running shortcut hotkey quarter time format compact status"
         case .calendars: "calendar access permission accounts google exchange icloud"
         case .agenda: "filter all-day declined tentative dismissed link display options hide current event default application calendar app fantastical menu bar"
-        case .reminders: "notification alert minutes"
+        case .reminders: "notification alert minutes popup pop-up center screen"
         case .sounds: "sound chime beep volume interval before meeting alert audio"
         case .automation: "auto join open link browser zoom teams meet app"
         case .focus: "do not disturb dnd shortcut"
@@ -516,6 +516,13 @@ struct ReminderSettings: View {
             }
         }
         Footnote("Reminders are scheduled up to 48 hours ahead; missed ones are never replayed. Other calendar apps may send their own alerts.")
+        GroupLabel("Pop-up")
+        SettingsCard {
+            SettingsRow(title: "Pop-up 1 minute before meetings", subtitle: "A dark card in the middle of the screen with Join, Open notes and Dismiss.") {
+                Switch(isOn: $settings.meetingPopupEnabled, label: "Pop-up 1 minute before meetings")
+            }
+        }
+        Footnote("Shown for meetings in your agenda, except declined and dismissed ones. It never takes keyboard focus.")
     }
 }
 

@@ -584,3 +584,28 @@ struct ChimeTests {
         #expect(ChimePlanner.meetingCues(items, leadMinutes: 2, now: date("2026-11-05 09:30"), alreadyPlayed: [cues[0].key]).isEmpty)
     }
 }
+
+@Suite("Meeting pop-up")
+struct MeetingAlertTests {
+    func mk(_ t: String, _ s: String, rsvp: RSVPStatus = .accepted, dismissed: Bool = false) -> AgendaItem {
+        AgendaItem(event: CalendarOccurrenceSnapshot(sourceID: "s", calendarID: "c", calendarItemIdentifier: t, eventIdentifier: t, title: t,
+                                                     start: date(s), end: date(s).addingTimeInterval(1800), rsvp: rsvp), primaryLink: nil, isDismissed: dismissed)
+    }
+
+    @Test func firesOneMinuteBeforeAndSkipsDeclinedAndDismissed() {
+        let items = [mk("A", "2026-11-05 10:00"), mk("B", "2026-11-05 09:45", rsvp: .declined), mk("C", "2026-11-05 09:50", dismissed: true)]
+        #expect(MeetingAlertPlanner.nextFire(items, now: date("2026-11-05 09:30"), alreadyShown: []) == date("2026-11-05 09:59"))
+        #expect(MeetingAlertPlanner.due(items, now: date("2026-11-05 09:58"), alreadyShown: []).isEmpty)
+        #expect(MeetingAlertPlanner.due(items, now: date("2026-11-05 09:59"), alreadyShown: []).map(\.event.title) == ["A"])
+    }
+
+    @Test func showsOnceAndNeverAfterStart() {
+        let a = mk("A", "2026-11-05 10:00")
+        let shown: Set = [MeetingAlertPlanner.key(a)]
+        #expect(MeetingAlertPlanner.due([a], now: date("2026-11-05 09:59"), alreadyShown: shown).isEmpty)
+        #expect(MeetingAlertPlanner.nextFire([a], now: date("2026-11-05 09:30"), alreadyShown: shown) == nil)
+        // Woke or launched mid-minute: still due. After the start: never shown late.
+        #expect(MeetingAlertPlanner.due([a], now: date("2026-11-05 09:59").addingTimeInterval(40), alreadyShown: []).count == 1)
+        #expect(MeetingAlertPlanner.due([a], now: date("2026-11-05 10:00"), alreadyShown: []).isEmpty)
+    }
+}
