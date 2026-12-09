@@ -138,7 +138,7 @@ final class MeetingAlertController {
         p.level = .statusBar
         p.backgroundColor = .clear
         p.isOpaque = false
-        p.hasShadow = false               // the card draws its own
+        p.hasShadow = false
         p.hidesOnDeactivate = false
         p.isMovableByWindowBackground = true
         // Shown on every Space and over full-screen apps: it is a heads-up, so it should be seen.
@@ -182,7 +182,6 @@ struct MeetingAlertStack: View {
                 MeetingAlertCard(item: item, timeFormat: timeFormat(), onJoin: { onJoin(item) }, onNotes: { onNotes(item) }, onDismiss: { onDismiss(item) })
             }
         }
-        .padding(30)   // room for the shadow
         .fixedSize()
     }
 }
@@ -240,7 +239,6 @@ struct MeetingAlertCard: View {
         .frame(width: 380, alignment: .leading)
         .background(Color(white: 0.04), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(.white.opacity(0.1)))
-        .shadow(color: .black.opacity(0.45), radius: 24, y: 10)
         .environment(\.colorScheme, .dark)
         .accessibilityElement(children: .contain)
     }
